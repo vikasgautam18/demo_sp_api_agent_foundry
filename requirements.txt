@@ -1,0 +1,7 @@
+# Azure AI Foundry + Chainlit
+azure-ai-projects>=2.0.0b1
+azure-identity
+openai
+python-dotenv
+requests
+chainlit>=2.0.0
