@@ -1,6 +1,6 @@
-# Deploying Axis Incident Agent to Azure Web App
+# Deploying demo Incident Agent to Azure Web App
 
-This guide walks through deploying the Axis Incident Agent (Chainlit UI) to an Azure Web App using the Azure CLI.
+This guide walks through deploying the demo Incident Agent (Chainlit UI) to an Azure Web App using the Azure CLI.
 
 ## Prerequisites
 
@@ -24,7 +24,7 @@ Create a Python 3.12 Web App on the plan created above.
 az webapp create \
      --resource-group learning \
      --plan demoplan \
-     --name axis-incident-app \
+     --name demo-incident-app \
      --runtime "PYTHON:3.12"
 ```
 
@@ -46,11 +46,11 @@ Set all required environment variables. These replace the local `.env` file when
 ```bash
 az webapp config appsettings set \
      --resource-group learning \
-     --name axis-incident-app \
+     --name demo-incident-app \
      --settings \
        FOUNDRY_PROJECT_ENDPOINT="https://vgd-demofoundry.services.ai.azure.com/api/projects/vgddemo" \
        FOUNDRY_MODEL_DEPLOYMENT_NAME="gpt-4.1-mini" \
-       SHAREPOINT_PROJECT_CONNECTION_NAME="sharepoint_grounding_axis" \
+       SHAREPOINT_PROJECT_CONNECTION_NAME="sharepoint_grounding_demo" \
        FUNCTION_APP_URL="https://demo-func-app.azurewebsites.net/api/http_post_trigger/" \
        FUNCTION_APP_KEY="<ADD YOUR KEY>" \
        ISSUE_MANAGEMENT_URL="https://jolly-smoke-114f382044074333b64ff1397e7c4d44.azurewebsites.net/issues" \
@@ -65,7 +65,7 @@ Configure the Web App to use `startup.sh` which runs `chainlit run app.py --host
 ```bash
 az webapp config set \
      --resource-group learning \
-     --name axis-incident-app \
+     --name demo-incident-app \
      --startup-file "startup.sh"
 ```
 
@@ -76,7 +76,7 @@ Assign a system-assigned managed identity so the Web App can authenticate with A
 ```bash
 az webapp identity assign \
      --resource-group learning \
-     --name axis-incident-app
+     --name demo-incident-app
 ```
 
 Note the `principalId` from the output (e.g., `a63faef6-492c-401e-abe8-ad9e2ffa29b6`), then grant it the **Cognitive Services User** role on the AI Foundry resource:
@@ -100,7 +100,7 @@ zip -r deploy.zip . \
 
 az webapp deploy \
      --resource-group learning \
-     --name axis-incident-app \
+     --name demo-incident-app \
      --src-path deploy.zip \
      --type zip
 ```
@@ -109,12 +109,12 @@ az webapp deploy \
 
 Open the deployed app in your browser:
 
-👉 **https://axis-incident-app.azurewebsites.net**
+👉 **https://demo-incident-app.azurewebsites.net**
 
 To stream logs for debugging:
 
 ```bash
-az webapp log tail --resource-group learning --name axis-incident-app
+az webapp log tail --resource-group learning --name demo-incident-app
 ```
 
 ## Troubleshooting
@@ -125,4 +125,4 @@ az webapp log tail --resource-group learning --name axis-incident-app
 | 401/403 from AI Foundry | Verify managed identity role assignment (Step 5) |
 | App not responding | Ensure `WEBSITES_PORT=8000` and `startup.sh` are set correctly |
 | Dependencies missing | Confirm `SCM_DO_BUILD_DURING_DEPLOYMENT=true` is set |
-| Slow cold start | Enable **Always On**: `az webapp config set --resource-group learning --name axis-incident-app --always-on true` |
+| Slow cold start | Enable **Always On**: `az webapp config set --resource-group learning --name demo-incident-app --always-on true` |
